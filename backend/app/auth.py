@@ -128,16 +128,44 @@ def get_user_github_token(user: dict) -> str:
     return token
 
 
+def get_optional_github_token(user: dict) -> str:
+    """Return the connected GitHub token, or "" for email/Google-only users.
+
+    Signed-in users without a connected GitHub account can still analyze
+    PUBLIC repositories through GitHub's unauthenticated API. Private
+    repositories keep requiring a connected GitHub account (enforced by
+    require_repository_access, which sees a 404 without a token).
+    """
+    if not isinstance(user.get("github_id"), int) or user["github_id"] <= 0:
+        return ""
+    try:
+        return get_user_github_token(user)
+    except HTTPException as error:
+        if error.status_code == 403:
+            return ""
+        raise
+
+
 def require_repository_access(owner: str, repository: str, token: str) -> None:
+    headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     try:
         result = requests.get(
             f"https://api.github.com/repos/{quote(str(owner), safe='')}/{quote(str(repository), safe='')}",
-            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+            headers=headers,
             timeout=15,
         )
     except requests.RequestException:
         raise HTTPException(status_code=502, detail="Could not verify GitHub repository access")
     if result.status_code in (401, 403, 404):
+        if not token:
+            raise HTTPException(
+                status_code=403,
+                detail="This repository is private or does not exist. "
+                       "Connect GitHub to analyze private repositories; "
+                       "public repositories work without connecting.",
+            )
         raise HTTPException(status_code=403, detail="GitHub repository access was not granted")
     if not result.ok:
         raise HTTPException(status_code=502, detail="GitHub access verification failed")
@@ -478,27 +506,56 @@ def google_callback(request: Request, code: str = "", state: str = "", error: st
     if not google_sub or not email:
         return RedirectResponse(f"{FRONTEND_URL}/auth.html?auth_error=google_failed", status_code=303)
     now = int(time.time())
+    linked_existing_account = False
     with _db() as db:
         user = db.execute("SELECT id,provider FROM users WHERE google_sub=?", (google_sub,)).fetchone()
         if not user:
-            existing = db.execute("SELECT id,provider FROM users WHERE lower(email)=? LIMIT 1", (email,)).fetchone()
-            if existing:
-                # Do not silently link separate login providers based only on matching email.
+            matches = db.execute(
+                "SELECT id,provider,google_sub FROM users WHERE lower(email)=?", (email,)
+            ).fetchall()
+            if len(matches) > 1:
+                # Ambiguous duplicate emails: never guess which account to link.
                 return RedirectResponse(f"{FRONTEND_URL}/auth.html?auth_error=account_exists", status_code=303)
-            synthetic_id = -int(time.time_ns() % 2_000_000_000) - 1
-            while db.execute("SELECT 1 FROM users WHERE github_id=?", (synthetic_id,)).fetchone():
-                synthetic_id -= 1
-            encrypted_empty_token = _fernet().encrypt(b"").decode()
-            cursor = db.execute("""INSERT INTO users(github_id,login,name,email,avatar_url,github_token,created_at,updated_at,provider,google_sub)
-                VALUES(?,?,?,?,?,?,?,?, 'google', ?)""",
-                (synthetic_id, email, claims.get("name") or email.split("@")[0], email, claims.get("picture"), encrypted_empty_token, now, now, google_sub))
-            user_id = cursor.lastrowid
+            existing = matches[0] if matches else None
+            if existing:
+                # Secure linking: Google has verified ownership of this exact
+                # email (signed ID token + nonce + email_verified checked
+                # above), so link Google to the existing account instead of
+                # blocking sign-in. Safeguards against a pre-registered
+                # unverified email account: the old password is invalidated
+                # and every existing session is revoked, so whoever merely
+                # typed this email at registration keeps no access. A
+                # connected GitHub identity on the account is preserved.
+                if existing["google_sub"]:
+                    return RedirectResponse(f"{FRONTEND_URL}/auth.html?auth_error=account_exists", status_code=303)
+                current = _current_user(request)
+                if current and current["id"] != existing["id"]:
+                    # Signed into a different Revexa account: do not merge.
+                    return RedirectResponse(f"{FRONTEND_URL}/auth.html?auth_error=account_exists", status_code=303)
+                db.execute(
+                    "UPDATE users SET google_sub=?, password_hash=NULL, "
+                    "name=COALESCE(name,?), avatar_url=COALESCE(avatar_url,?), updated_at=? WHERE id=?",
+                    (google_sub, claims.get("name") or email.split("@")[0],
+                     claims.get("picture"), now, existing["id"]),
+                )
+                db.execute("DELETE FROM sessions WHERE user_id=?", (existing["id"],))
+                user_id = existing["id"]
+                linked_existing_account = True
+            else:
+                synthetic_id = -int(time.time_ns() % 2_000_000_000) - 1
+                while db.execute("SELECT 1 FROM users WHERE github_id=?", (synthetic_id,)).fetchone():
+                    synthetic_id -= 1
+                encrypted_empty_token = _fernet().encrypt(b"").decode()
+                cursor = db.execute("""INSERT INTO users(github_id,login,name,email,avatar_url,github_token,created_at,updated_at,provider,google_sub)
+                    VALUES(?,?,?,?,?,?,?,?, 'google', ?)""",
+                    (synthetic_id, email, claims.get("name") or email.split("@")[0], email, claims.get("picture"), encrypted_empty_token, now, now, google_sub))
+                user_id = cursor.lastrowid
         else:
             user_id = user["id"]
             db.execute("UPDATE users SET name=?,email=?,avatar_url=?,updated_at=? WHERE id=?",
                        (claims.get("name") or email.split("@")[0], email, claims.get("picture"), now, user_id))
     response = RedirectResponse(
-    f"{FRONTEND_URL}/app.html?auth=connected",
+    f"{FRONTEND_URL}/app.html?auth=connected" + ("&linked=google" if linked_existing_account else ""),
     status_code=303
 )
     _create_session(response, user_id, request)

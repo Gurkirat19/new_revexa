@@ -488,7 +488,7 @@ function showPage(page) {
     // Automatically fetch repositories when the Repository page is opened.
     // The manual button remains available as a retry.
     if (page === "repository") {
-        loadGithubRepositories();
+        loadGithubRepositories().catch(() => {});
     }
 
 
@@ -877,11 +877,12 @@ data.answer =
 
 
                 throw new Error(
-
-                    data.detail ||
-
-                    "Repository analysis failed."
-
+                    response.status === 401
+                        ? "Your session has expired or you are not signed in. Sign in again, then run the analysis."
+                        : (Array.isArray(data.detail)
+                            ? data.detail.map(d => d.msg).join(" ")
+                            : data.detail) ||
+                          "Repository analysis failed."
                 );
 
 
@@ -940,6 +941,17 @@ renderResult(
     data
 
 );
+
+            // Sessions / Activity / Analytics are driven by this local
+            // history. Repository analysis must record here too, not only
+            // PR reviews, or those pages stay empty after an analysis.
+            recordWorkspaceSession({
+                type: "Repository analysis",
+                title: question,
+                repository: repository,
+                detail: `${AI_PROVIDERS[model].label} analysis completed`,
+                findings: 0
+            });
 
 
 
@@ -3177,7 +3189,12 @@ function clearWorkspaceHistory() {
 }
 document.getElementById("clearHistoryButton")?.addEventListener("click", clearWorkspaceHistory);
 document.getElementById("settingsClearHistoryButton")?.addEventListener("click", clearWorkspaceHistory);
-document.querySelectorAll("[data-go-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.goPage)));
+// Delegated: Sessions/Activity empty states are re-rendered into innerHTML,
+// so buttons bound once at load would be dead after the first render.
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-go-page]");
+    if (button) showPage(button.dataset.goPage);
+});
 
 const defaultProviderSetting = document.getElementById("defaultProviderSetting");
 if (defaultProviderSetting && aiModel) {

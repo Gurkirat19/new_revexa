@@ -15,10 +15,21 @@ def reset_request_github_token(marker):
     _active_github_token.reset(marker)
 
 def github_authorization_header() -> str:
+    """Bearer header value, or "" when no GitHub account is connected.
+
+    An empty value means "public repository mode": requests go out
+    unauthenticated, so GitHub itself only serves public data.
+    """
     token = _active_github_token.get()
-    if not token:
-        raise ValueError("Authenticated GitHub access is required")
-    return f"Bearer {token}"
+    return f"Bearer {token}" if token else ""
+
+
+def github_headers() -> dict:
+    headers = {"Accept": "application/vnd.github+json"}
+    authorization = github_authorization_header()
+    if authorization:
+        headers["Authorization"] = authorization
+    return headers
 
 
 GITHUB_API_URL = "https://api.github.com"
@@ -133,10 +144,7 @@ def get_repository(owner: str, repo: str):
         f"{quote(owner, safe='')}/{quote(repo, safe='')}"
     )
 
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
 
     response = requests.get(
         url,
@@ -194,10 +202,7 @@ def get_repository_tree(
         "recursive": "1"
     }
 
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
 
     response = requests.get(
         url,
@@ -259,10 +264,7 @@ def read_file(
         "ref": branch
     }
 
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
 
     response = requests.get(
         url,
@@ -345,10 +347,7 @@ def search_code(
         "per_page": 20
     }
 
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
 
     response = requests.get(
         url,
@@ -408,10 +407,7 @@ def get_pr(owner: str, repo: str, pr_number: int):
         f"{quote(owner, safe='')}/{quote(repo, safe='')}/pulls/{int(pr_number)}"
     )
 
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
 
     response = requests.get(url, headers=headers, timeout=20)
 
@@ -454,10 +450,7 @@ def get_pr_files(owner: str, repo: str, pr_number: int):
         f"{GITHUB_API_URL}/repos/"
         f"{quote(owner, safe='')}/{quote(repo, safe='')}/pulls/{int(pr_number)}/files"
     )
-    headers = {
-        "Authorization": github_authorization_header(),
-        "Accept": "application/vnd.github+json"
-    }
+    headers = github_headers()
     files = []
     for page in range(1, 11):  # at most 1000 changed files
         response = requests.get(

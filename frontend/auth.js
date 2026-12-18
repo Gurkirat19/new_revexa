@@ -63,7 +63,7 @@
     google_denied: 'Google sign-in was cancelled or denied. You can try again.',
     google_not_configured: 'Google sign-in is not configured yet. Add Google OAuth credentials to backend/.env and try again.',
     github_not_configured: 'GitHub sign-in is not configured yet. Check the OAuth credentials in backend/.env.',
-    account_exists: 'An account already uses this email with another sign-in method. Sign in using that original method; accounts are not linked automatically.',
+    account_exists: 'This Google account conflicts with another Revexa account. Sign out, then sign in with the account that originally used this email.',
     github_account_conflict: 'This GitHub account is already connected to another Revexa account. Sign out and sign in with the account that originally connected it.',
     github_code_expired: 'The GitHub sign-in code expired or was already used. Please start GitHub sign-in again.',
     github_state_invalid: 'The GitHub sign-in session expired. Please try again.',

@@ -26,22 +26,29 @@ def test_oversized_request_is_rejected():
     assert response.status_code == 413
 
 
-def test_authenticated_but_unlinked_user_cannot_review():
+def test_authenticated_but_unlinked_user_private_repo_blocked(monkeypatch):
+    # Public repos work without a connected GitHub account; private ones
+    # (GitHub returns 404 unauthenticated) still require connecting GitHub.
+    import app.auth as auth_module
+    class NotFound:
+        status_code = 404
+        ok = False
+    monkeypatch.setattr(auth_module.requests, "get", lambda *a, **k: NotFound())
     app.dependency_overrides[require_authenticated_user] = lambda: {"id": 99, "github_id": -1}
     try:
         response = client.post("/api/review", json={"pr_url": "https://github.com/owner/repo/pull/1"})
         assert response.status_code == 403
+        assert "Connect GitHub" in response.json()["detail"]
     finally:
         app.dependency_overrides.clear()
 
 
 def test_github_token_is_request_scoped():
-    with pytest.raises(ValueError):
-        github_authorization_header()
+    # No token = public-repository mode (unauthenticated GitHub API).
+    assert github_authorization_header() == ""
     marker = set_request_github_token("fake-token")
     try:
         assert github_authorization_header() == "Bearer fake-token"
     finally:
         reset_request_github_token(marker)
-    with pytest.raises(ValueError):
-        github_authorization_header()
+    assert github_authorization_header() == ""

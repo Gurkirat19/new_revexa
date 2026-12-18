@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.models import PRRequest,RepositoryChatRequest
 from app.auth import (router as auth_router, init_auth_db, FRONTEND_URL,
-                      require_authenticated_user, get_user_github_token, require_repository_access)
+                      require_authenticated_user, get_optional_github_token, require_repository_access)
 from app.ai.repository_agent import repository_agent
 from app.github.client import (
     parse_pr_url,
@@ -92,7 +92,13 @@ _frontend_origins = list(dict.fromkeys([
 # The local static-server origin is a development convenience only; never
 # trust it with credentialed CORS in production.
 if os.getenv("APP_ENV", "development").lower() != "production":
-    _frontend_origins.append("http://localhost:5500")
+    # Common local static-server origins (Live Server / http.server / Vite).
+    # Development only: production trusts FRONTEND_URL alone.
+    for _host in ("127.0.0.1", "localhost"):
+        for _port in (5500, 3000, 5173, 8080):
+            _origin = f"http://{_host}:{_port}"
+            if _origin not in _frontend_origins:
+                _frontend_origins.append(_origin)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_frontend_origins,
@@ -117,9 +123,33 @@ def home():
 # PR Review Endpoint
 # --------------------------------------------------
 
+_PROVIDER_KEY_ENV = {"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY"}
+
+
+def _require_provider_key(model: str) -> None:
+    """Clear setup error instead of a raw provider SDK failure.
+
+    With fallback enabled, either provider key is enough; "compare" needs
+    at least one as well (the reviewer reports per-provider results).
+    """
+    if model == "compare":
+        candidates = list(_PROVIDER_KEY_ENV.values())
+    else:
+        candidates = [_PROVIDER_KEY_ENV.get(model, "GEMINI_API_KEY")]
+        if os.getenv("AI_FALLBACK_ENABLED", "true").strip().lower() == "true":
+            candidates = list(_PROVIDER_KEY_ENV.values())
+    if not any(os.getenv(name, "").strip() for name in candidates):
+        raise HTTPException(
+            status_code=503,
+            detail="AI provider is not configured: add "
+                   + " or ".join(candidates)
+                   + " to backend/.env and restart the backend.",
+        )
+
+
 @app.post("/api/review")
 def review_pr(request: PRRequest, current_user: dict = Depends(require_authenticated_user)):
-
+    _require_provider_key(request.model)
     try:
 
         # ------------------------------------------
@@ -127,7 +157,7 @@ def review_pr(request: PRRequest, current_user: dict = Depends(require_authentic
         # ------------------------------------------
 
         pr_info = parse_pr_url(request.pr_url)
-        github_token = get_user_github_token(current_user)
+        github_token = get_optional_github_token(current_user)
         require_repository_access(pr_info["owner"], pr_info["repo"], github_token)
         token_marker = set_request_github_token(github_token)
         cache_marker = file_cache_context.set({})
@@ -278,11 +308,11 @@ def repository_chat(
     request: RepositoryChatRequest,
     current_user: dict = Depends(require_authenticated_user)
 ):
-
+    _require_provider_key(request.model)
     try:
 
         repo_info = parse_repo_url(request.repo_url)
-        github_token = get_user_github_token(current_user)
+        github_token = get_optional_github_token(current_user)
         require_repository_access(repo_info["owner"], repo_info["repo"], github_token)
         token_marker = set_request_github_token(github_token)
         cache_marker = file_cache_context.set({})
