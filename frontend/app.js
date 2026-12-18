@@ -1780,6 +1780,7 @@ function renderResult(
 
 
 function formatAnswer(answer) {
+    if (window.RevexaRepoAnswer) return window.RevexaRepoAnswer.render(answer || "");
     const cleanAnswer = cleanAIResponse(answer || "").trim();
     const genericSuccess = /^(analysis completed successfully\.?|repository insights\.?|the repository investigation could not be completed\.?)$/i;
 
