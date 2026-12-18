@@ -3069,48 +3069,10 @@ function renderWorkspaceHistory() {
 }
 
 function renderPrReview(data, prUrl) {
-    const pr = data.pr || {};
-    const reviewPayload = data.review || {};
-    if (reviewPayload.provider === "comparison") {
-        const review = reviewPayload;
-        const cards = Object.entries(review.results || {}).map(([provider, result]) => {
-            const findings = Array.isArray(result.issues) ? result.issues : [];
-            return `<section class="review-provider-column"><h3>${safeText(provider === "gemini" ? "Gemini review" : "Groq review")}</h3><p>${safeText(result.summary || "")}</p><p>${safeText(result.overall_assessment || "")}</p><h4>${findings.length} findings</h4>${findings.map(item => `<article class="review-issue"><strong>${safeText(item.severity || "Finding")} · ${safeText(item.category || "Code quality")}</strong><p>${safeText(item.message || "")}</p><small>${safeText(item.file || "File unavailable")}${item.line ? ` · line ${safeText(item.line)}` : ""}</small><p>${safeText(item.suggestion || "")}</p></article>`).join("") || "<p>No actionable findings returned.</p>"}</section>`;
-        }).join("");
-        const errors = Object.entries(review.errors || {}).map(([name, message]) => `<p class="field-help">${safeText(name)} unavailable: ${safeText(message)}</p>`).join("");
-        prReviewResult.innerHTML = `<section class="review-report-head"><span class="eyebrow">AI MODEL COMPARISON</span><h3>${safeText(pr.title || "Pull request review")}</h3><p>Each provider reviewed the same pull-request diff independently.</p></section><div class="review-provider-comparison">${cards}</div>${errors}`;
-        return;
-    }
-    const review = reviewPayload.review || reviewPayload;
-    const issues = Array.isArray(review.issues) ? review.issues : [];
-    const recommendations = Array.isArray(review.recommendations) ? review.recommendations : [];
-    const severityClass = value => {
-        const normalized = String(value || "low").toLowerCase();
-        if (normalized.includes("critical")) return "critical";
-        if (normalized.includes("high")) return "high";
-        if (normalized.includes("medium") || normalized.includes("moderate")) return "medium";
-        return "low";
-    };
-    const issueMarkup = issues.length ? issues.map((issue, index) => `
-        <article class="review-issue">
-            <div class="review-report-meta"><span class="issue-severity ${severityClass(issue.severity)}">${safeText(issue.severity || "Finding")}</span><span>${safeText(issue.category || "Code quality")}</span></div>
-            <h4>${safeText(issue.message || `Finding ${index + 1}`)}</h4>
-            <div class="issue-location">${safeText(issue.file || "File not specified")}${issue.line ? ` · line ${safeText(issue.line)}` : ""}</div>
-            ${issue.suggestion ? `<p><strong>Suggested fix:</strong> ${safeText(issue.suggestion)}</p>` : ""}
-        </article>`).join("") : '<article class="review-issue"><h4>No specific issues returned</h4><p>The review did not identify actionable findings in the supplied diff. Still inspect and test the changes before merging.</p></article>';
-    const recommendationsMarkup = recommendations.length ? `<section class="review-recommendations"><h4>Recommended next steps</h4><ul>${recommendations.map(item => `<li>${safeText(item)}</li>`).join("")}</ul></section>` : "";
-    prReviewResult.innerHTML = `
-        <section class="review-report-head">
-            <span class="eyebrow">REVIEW COMPLETE</span><h3>${safeText(pr.title || "Pull request review")}</h3>
-            <p>${safeText(pr.description || "No pull request description provided.")}</p>
-            <div class="review-report-meta"><span>${safeText(pr.author ? `@${pr.author}` : "GitHub pull request")}</span><span>${safeText(pr.state || "state unavailable")}</span><span>${safeText(pr.changed_files ?? issues.length)} changed files</span><span>${issues.length} findings</span></div>
-            <p><strong>Overall assessment:</strong> ${safeText(review.overall_assessment || "Review completed; verify findings before merging.")}</p>
-            <p>${safeText(review.summary || "The AI review has completed.")}</p>
-            <p><a class="review-source-link" href="${safeText(prUrl)}" target="_blank" rel="noopener noreferrer">Open pull request ↗</a></p>
-        </section>
-        <div class="review-issues">${issueMarkup}</div>${recommendationsMarkup}`;
+    prReviewResult.innerHTML = window.RevexaResult.renderPrReviewHTML(data, prUrl);
+    window.RevexaResult.enhanceResult?.(prReviewResult);
+    prReviewResult.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
 
 /* Reviewing state: pipeline stages, scanning diff, elapsed timer.
    Stage timing is indicative (server gives no progress events), so the
@@ -3198,7 +3160,7 @@ if (runPrReviewButton) {
                     ? Object.values(parsed.results || {}).reduce((sum, r) => sum + (Array.isArray(r.issues) ? r.issues.length : 0), 0)
                     : (Array.isArray(parsed.review?.issues) ? parsed.review.issues.length : 0)) });
         } catch (error) {
-            prReviewResult.innerHTML = `<div class="empty-state"><span>!</span><h3>Review could not be completed</h3><p>${safeText(error.message || "Unexpected error")}</p><p>Confirm the backend is running and backend/.env contains valid GitHub and selected AI provider credentials.</p></div>`;
+            prReviewResult.innerHTML = `<div class="rv-error" role="alert"><strong>✕ Review could not be completed</strong><p>${safeText(error.message || "Unexpected error")}</p><p>Check: backend is running, GitHub is connected, and backend/.env has valid AI provider keys. Then run the review again — no result was saved.</p></div>`;
         } finally {
             if (stopReviewingAnimation) stopReviewingAnimation();
             runPrReviewButton.disabled = false;

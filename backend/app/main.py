@@ -18,7 +18,7 @@ from app.github.client import (
     parse_repo_url
 )
 from app.diff.parser import parse_pr_files
-from app.agent.risk import calculate_risk
+from app.agent.risk import build_verdict, calculate_risk
 from app.ai.reviewer import review_code
 from app.agent.tools import file_cache_context
 
@@ -225,6 +225,16 @@ def review_pr(request: PRRequest, current_user: dict = Depends(require_authentic
     # 7. Return complete PR review
     # ----------------------------------------------
 
+    review_dict = review.model_dump() if hasattr(review, "model_dump") else review
+    if isinstance(review_dict, dict) and review_dict.get("provider") == "comparison":
+        all_issues = [issue for result in review_dict.get("results", {}).values()
+                      for issue in result.get("issues", [])]
+    elif isinstance(review_dict, dict):
+        all_issues = review_dict.get("issues", [])
+    else:
+        all_issues = []
+    verdict = build_verdict(risk, all_issues)
+
     return {
 
         "message": "PR reviewed successfully",
@@ -251,6 +261,7 @@ def review_pr(request: PRRequest, current_user: dict = Depends(require_authentic
         },
 
         "risk": risk,
+        "verdict": verdict,
 
         "review": (
     review.model_dump()

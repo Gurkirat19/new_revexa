@@ -78,3 +78,41 @@ def calculate_risk(files):
         "level": level,
         "reasons": reasons
     }
+
+def build_verdict(risk, issues):
+    """One merge recommendation from risk score + finding severities.
+
+    Mirror of frontend verdictFor() in review-result.js — keep in sync.
+    """
+    counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    for issue in issues or []:
+        severity = str(
+            issue.get("severity", "low") if isinstance(issue, dict)
+            else getattr(issue, "severity", "low")
+        ).lower()
+        if "critical" in severity:
+            counts["critical"] += 1
+        elif "high" in severity:
+            counts["high"] += 1
+        elif "medium" in severity or "moderate" in severity:
+            counts["medium"] += 1
+        else:
+            counts["low"] += 1
+
+    level = str((risk or {}).get("level", "LOW")).upper()
+    blockers = counts["critical"] + counts["high"]
+    if blockers:
+        key, label = "do_not_merge", "Do not merge yet"
+        why = f"{blockers} critical/high finding(s) must be fixed first."
+    elif counts["medium"] or level == "HIGH":
+        key, label = "request_changes", "Request changes"
+        why = (f"{counts['medium']} medium finding(s) to fix or accept explicitly."
+               if counts["medium"] else
+               "Change touches high-risk areas (auth, database, payments or CI).")
+    elif counts["low"] or level == "MEDIUM":
+        key, label = "merge_with_comments", "Merge with comments"
+        why = "Only minor findings. Safe to merge; address comments when convenient."
+    else:
+        key, label = "ready", "Ready to merge"
+        why = "No findings and low change risk. Still run your normal tests and CI."
+    return {"key": key, "label": label, "why": why, "counts": counts}

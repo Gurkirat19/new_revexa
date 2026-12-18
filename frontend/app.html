@@ -419,7 +419,7 @@
                 <button class="primary-action full" id="runPrReviewButton" type="button"><span id="prReviewButtonText">Run PR review</span><span id="prReviewLoader" class="loader hidden"></span><span>→</span></button>
                 <p class="field-help">Choose Gemini, Groq, or compare both providers. Configure GEMINI_API_KEY and GROQ_API_KEY in backend/.env. Private repositories require a token with access.</p>
             </div>
-            <div id="prReviewResult" class="pr-review-result" aria-live="polite"></div>
+            <div id="prReviewResult" class="pr-review-result" aria-live="polite"><div class="empty-state"><h3>No review yet</h3><p>Paste a pull request URL above. You will get one verdict — merge or not — then findings grouped by severity with file, line and fix.</p></div></div>
         </section>
 
         <section class="page-section utility-page" id="sessionsPage">
@@ -456,6 +456,7 @@
 </div>
 
 <script src="api-config.js"></script>
+<script src="review-result.js"></script>
 <script src="app.js"></script>
 <script src="motion.js" defer></script>
 <script>
