@@ -6,7 +6,7 @@
 
 Revexa is an AI-powered developer tool that combines GitHub Pull Request reviews with repository question-answering. Connect your GitHub repositories, analyze code changes, and explore your codebase with AI-assisted insights — all through one workspace.
 
-🔗 [**Live Demo**](https://revexa-frontend.vercel.app/)
+🔗 **Live Demo:** Deployment pending — this updated version is not deployed yet. Add your OAuth/API credentials (see setup below) and run it locally to try it.
 
 **Project Status:** 🟡 Actively Under Development
 
@@ -249,8 +249,8 @@ Make sure you have:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Gurkirat19/Revexa.git
-cd Revexa
+git clone https://github.com/Gurkirat19/new_revexa.git
+cd new_revexa
 ```
 
 ### 2. Create a Virtual Environment
@@ -630,8 +630,8 @@ No license information is currently specified here. Refer to the repository's `L
 **Gurkirat Singh Takhi**
 
 - GitHub: [@Gurkirat19](https://github.com/Gurkirat19)
-- Project: [Revexa](https://github.com/Gurkirat19/Revexa)
-- Live Demo: [revexa-frontend.vercel.app](https://revexa-frontend.vercel.app/)
+- Project: [new_revexa](https://github.com/Gurkirat19/new_revexa)
+- Live Demo: Deployment pending (credentials setup required — see Getting Started)
 
 ---
 
