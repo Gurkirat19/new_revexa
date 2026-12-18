@@ -10,12 +10,26 @@ Deploy **backend first**, then frontend, then come back and set the backend's
 `FRONTEND_URL` + OAuth callbacks. The order matters because each side needs
 the other's URL.
 
+The browser must **never navigate to the Render hostname directly** (Chrome
+Safe Browsing flags `new-revexa.onrender.com` with a "Dangerous site"
+interstitial). Instead `frontend/vercel.json` rewrites `/api/:path*` to
+`https://new-revexa.onrender.com/api/:path*` and the frontend uses an empty
+(same-origin) API base URL in production, so every fetch, OAuth login
+redirect, callback, and cookie stays on the Vercel domain:
+
 ```
-Browser ──> Vercel (frontend) ──fetch + cookies──> Render (FastAPI)
-                                                      ├─ GitHub API
-                                                      ├─ Gemini / Groq
-                                                      └─ SQLite (users/sessions/tokens)
+Browser ──> Vercel https://new-revexa.vercel.app
+              ├─ static frontend (frontend/)
+              └─ /api/:path* rewrite ──> Render (FastAPI)
+                                            ├─ GitHub API
+                                            ├─ Gemini / Groq
+                                            └─ SQLite (users/sessions/tokens)
 ```
+
+Because the API is same-origin from the browser's perspective, the session
+and OAuth state cookies are first-party cookies on the Vercel domain and
+`SameSite=Lax` is correct (Lax cookies are sent on same-origin `fetch()` and
+on the top-level GET redirect back from Google/GitHub).
 
 ---
 
@@ -52,8 +66,9 @@ Browser ──> Vercel (frontend) ──fetch + cookies──> Render (FastAPI)
    | Variable | Value |
    |---|---|
    | `APP_ENV` | `production` |
-   | `FRONTEND_URL` | your Vercel URL, e.g. `https://revexa.vercel.app` (no trailing slash) — set a placeholder now, fix in step 3 |
-   | `COOKIE_SECURE` | `true` (required: frontend and backend are different sites, session cookie must be `SameSite=None; Secure`) |
+   | `FRONTEND_URL` | `https://new-revexa.vercel.app` (exact Vercel origin, no trailing slash) |
+   | `COOKIE_SECURE` | `true` (required in production; cookies are first-party on the Vercel domain via the `/api` proxy, `SameSite=Lax`) |
+   | `COOKIE_SAMESITE` | `lax` (default; only use `none` for a direct cross-site backend without the proxy) |
    | `TOKEN_ENCRYPTION_KEY` | the Fernet key from step 0 |
    | `AUTH_DB_PATH` | `./code_intelligence.db` (or `/var/data/revexa.db` if you add a persistent disk — paid) |
    | `GEMINI_API_KEY` | your Gemini key |
@@ -63,14 +78,16 @@ Browser ──> Vercel (frontend) ──fetch + cookies──> Render (FastAPI)
    | `GROQ_REVIEW_MODEL` | `openai/gpt-oss-120b` (optional) |
    | `GITHUB_OAUTH_CLIENT_ID` | from GitHub OAuth App (step 4) |
    | `GITHUB_OAUTH_CLIENT_SECRET` | from GitHub OAuth App |
-   | `GITHUB_CALLBACK_URL` | `https://<your-backend>.onrender.com/api/auth/github/callback` |
+   | `GITHUB_CALLBACK_URL` | `https://new-revexa.vercel.app/api/auth/github/callback` (Vercel domain — proxied to Render) |
    | `GITHUB_OAUTH_SCOPES` | `read:user user:email repo` |
    | `GOOGLE_CLIENT_ID` | from Google Cloud Console (step 4) |
    | `GOOGLE_CLIENT_SECRET` | from Google Cloud Console |
-   | `GOOGLE_CALLBACK_URL` | `https://<your-backend>.onrender.com/api/auth/google/callback` |
+   | `GOOGLE_CALLBACK_URL` | `https://new-revexa.vercel.app/api/auth/google/callback` (Vercel domain — proxied to Render) |
 
-4. Deploy, then open `https://<your-backend>.onrender.com/` — you should see
-   `{"message":"PR Review Agent backend is running"}`.
+4. Deploy and confirm the Render deploy is live in the dashboard. Do not
+   send users to the Render URL; after the frontend is deployed (step 2),
+   verify through the proxy instead:
+   `https://new-revexa.vercel.app/api/auth/me` should return JSON.
 
 **Railway alternative:** New Project → Deploy from GitHub repo → set Root
 Directory `backend`, start command as above, add the same variables.
@@ -78,9 +95,12 @@ Railway injects `$PORT` automatically.
 
 ## 2. Deploy frontend on Vercel
 
-1. First point the frontend at your backend: edit `frontend/api-config.js`
-   and set `configuredProductionUrl` to your Render URL
-   (`https://<your-backend>.onrender.com`), commit, push.
+1. Do **not** point the frontend at the Render URL. Production
+   `configuredProductionUrl` in `frontend/api-config.js` stays `""`
+   (same-origin) and `frontend/vercel.json` contains the rewrite
+   `/api/:path*` → `https://new-revexa.onrender.com/api/:path*`.
+   If the Render service is ever renamed, update only that rewrite
+   destination.
 2. Vercel Dashboard → **Add New → Project** → import `new_revexa`.
 3. Settings:
    - **Root Directory:** `frontend`
@@ -88,35 +108,50 @@ Railway injects `$PORT` automatically.
    - **Build Command:** *(leave empty — static site)*
    - **Output Directory:** `.`
    (`frontend/vercel.json` is included with these defaults.)
-4. Deploy and note your frontend URL, e.g. `https://revexa.vercel.app`.
+4. Deploy. Production frontend URL: `https://new-revexa.vercel.app`.
 
 Render static-site alternative: New → Static Site, root `frontend`,
 publish directory `.`, no build command.
 
 ## 3. Connect the two (CORS + cookies)
 
-1. In Render, set `FRONTEND_URL` to the exact Vercel origin
-   (`https://revexa.vercel.app`, no trailing slash, no path).
-   This is the **only** origin trusted for credentialed CORS in production —
-   a mismatch = every API call blocked by the browser.
-2. Confirm `COOKIE_SECURE=true`. Without it the session cookie won't be sent
-   cross-site and login will appear to "not stick".
-3. Redeploy/restart the backend after changing env vars.
+1. In Render, set:
+   - `FRONTEND_URL=https://new-revexa.vercel.app` (exact origin, no trailing
+     slash, no path). This is the only origin trusted by the CSRF origin
+     guard and credentialed CORS in production — a mismatch blocks every
+     authenticated mutation with `403 Untrusted request origin`. (Same-origin
+     requests through the proxy don't need CORS, but the origin guard still
+     checks the `Origin` header, which Vercel forwards unchanged.)
+   - `CORS_ORIGINS=https://new-revexa.vercel.app` if that variable exists in
+     your Render service (keep it identical to `FRONTEND_URL`).
+   - `GITHUB_CALLBACK_URL=https://new-revexa.vercel.app/api/auth/github/callback`
+   - `GOOGLE_CALLBACK_URL=https://new-revexa.vercel.app/api/auth/google/callback`
+2. Confirm `COOKIE_SECURE=true` and `COOKIE_SAMESITE=lax`. Cookies are set
+   through the proxy, so the browser stores them for `new-revexa.vercel.app`
+   (host-only, `Path=/`, HttpOnly) and sends them on `/api/*` requests and
+   on the OAuth callbacks. `SameSite=None` is no longer needed and should
+   not be used.
+3. Redeploy/restart the backend after changing env vars, and redeploy the
+   frontend so the `vercel.json` rewrite and same-origin `api-config.js`
+   go live. Order matters for OAuth: update the provider consoles (step 4)
+   and the Render callback variables together, otherwise login fails with a
+   redirect URI mismatch.
 
 ## 4. OAuth callback updates
 
-Callbacks point at the **backend**, not the frontend. They must match
-exactly (scheme + host + path), in both the provider console and Render env.
+Callbacks point at the **Vercel domain**, which proxies `/api/*` to the
+backend — users are never sent to the Render hostname. They must match
+exactly (scheme + host + path) in the provider console and in Render env.
 
 **GitHub** (Settings → Developer settings → OAuth Apps → your app):
-- Homepage URL: `https://revexa.vercel.app`
+- Homepage URL: `https://new-revexa.vercel.app`
 - Authorization callback URL:
-  `https://<your-backend>.onrender.com/api/auth/github/callback`
+  `https://new-revexa.vercel.app/api/auth/github/callback`
 
 **Google** (Cloud Console → APIs & Services → Credentials → OAuth client):
-- Authorized JavaScript origins: `https://revexa.vercel.app`
+- Authorized JavaScript origins: `https://new-revexa.vercel.app`
 - Authorized redirect URI:
-  `https://<your-backend>.onrender.com/api/auth/google/callback`
+  `https://new-revexa.vercel.app/api/auth/google/callback`
 
 Keep the localhost callbacks too if you still run locally — Google allows
 multiple redirect URIs; GitHub allows one callback per OAuth App, so create a
@@ -124,8 +159,8 @@ second GitHub OAuth App for production if needed.
 
 ## 5. Verify checklist
 
-- [ ] `GET https://<backend>.onrender.com/` returns the running message
-- [ ] Frontend loads on Vercel with no console CORS errors
+- [ ] `GET https://new-revexa.vercel.app/api/auth/me` returns JSON through the proxy (no navigation to onrender.com, no "Dangerous site" warning)
+- [ ] Frontend loads on Vercel with no console CORS errors; network tab shows only `new-revexa.vercel.app` requests
 - [ ] Register with email/password → stays signed in after refresh
 - [ ] Continue with Google → lands back signed in (same-email account links)
 - [ ] Connect GitHub → repositories list loads

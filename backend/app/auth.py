@@ -28,13 +28,13 @@ CLIENT_SECRET = os.getenv("GITHUB_OAUTH_CLIENT_SECRET", "")
 GITHUB_CALLBACK_URL = os.getenv("GITHUB_CALLBACK_URL", "http://127.0.0.1:8000/api/auth/github/callback")
 COOKIE_NAME = "ci_session"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
-# The production frontend (Vercel) and backend (Render) are cross-site, so a
-# SameSite=Lax session cookie is never sent on fetch() calls and sign-in
-# appears to silently fail. Cross-site cookies require SameSite=None; Secure.
-# Locally (same-site, plain HTTP) Lax is correct. Override with COOKIE_SAMESITE.
-COOKIE_SAMESITE = os.getenv(
-    "COOKIE_SAMESITE", "none" if COOKIE_SECURE else "lax"
-).strip().lower()
+# Production traffic reaches the backend through the Vercel /api rewrite,
+# so from the browser's perspective the API is same-origin with the frontend
+# and SameSite=Lax cookies are sent on fetch() and on the top-level OAuth
+# callback redirects. Lax is therefore the default everywhere; only set
+# COOKIE_SAMESITE=none (with COOKIE_SECURE=true) for a deployment that
+# deliberately calls the backend cross-site without the proxy.
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
 if COOKIE_SAMESITE not in {"lax", "strict", "none"}:
     COOKIE_SAMESITE = "lax"
 if COOKIE_SAMESITE == "none" and not COOKIE_SECURE:

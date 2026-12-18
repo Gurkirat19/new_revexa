@@ -34,7 +34,7 @@
   <script src="api-config.js"></script>
   <script src="motion.js" defer></script>
   <script>
-    const API_BASE_URL = window.REVEXA_API_BASE_URL || 'http://127.0.0.1:8000';
+    const API_BASE_URL = typeof window.REVEXA_API_BASE_URL === 'string' ? window.REVEXA_API_BASE_URL : 'http://127.0.0.1:8000';
     function connectGitHub(){ showRouteLoader('Connecting to GitHub'); window.location.href = API_BASE_URL + '/api/auth/github/login'; }
     function showRouteLoader(message){ const loader=document.getElementById('routeLoader'); if(!loader)return; loader.querySelector('strong').textContent=message||'Preparing your workspace'; loader.classList.add('is-visible'); loader.setAttribute('aria-hidden','false'); }
     ['navConnect','heroConnect','workflowConnect'].forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener('click',connectGitHub);});

@@ -1,5 +1,5 @@
 (() => {
-  const API_BASE_URL = window.REVEXA_API_BASE_URL || 'http://127.0.0.1:8000';
+  const API_BASE_URL = typeof window.REVEXA_API_BASE_URL === 'string' ? window.REVEXA_API_BASE_URL : 'http://127.0.0.1:8000';
   const form = document.getElementById('authForm');
   const loginMode = document.getElementById('loginMode');
   const registerMode = document.getElementById('registerMode');
