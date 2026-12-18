@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Terms for using Revexa's AI-assisted code review and repository investigation service.">
+  <title>Terms of Service — Revexa</title>
+  <link rel="stylesheet" href="legal.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="index.html" aria-label="Revexa home"><b>Revexa</b><small>Every line deserves scrutiny.</small></a>
+    <nav aria-label="Legal navigation"><a href="privacy.html">Privacy</a><a href="terms.html" aria-current="page">Terms</a><a href="index.html">Home</a></nav>
+    <a class="sign-in" href="auth.html">Sign in</a>
+  </header>
+  <main class="legal">
+    <div class="eyebrow"><span></span> TERMS OF SERVICE</div>
+    <h1>Review carefully.<br>Decide for yourself.</h1>
+    <p class="updated">Effective and last updated: 19 December 2026</p>
+    <p class="lead">These terms govern your use of Revexa, an AI-assisted code-review and repository-investigation tool operated by Gurkirat Singh Takhi. By creating an account, connecting Google or GitHub, or using Revexa, you agree to these terms and the <a href="privacy.html">Privacy Policy</a>.</p>
+    <div class="summary"><b>The short version</b><p>Use Revexa only with code and accounts you are authorized to access. AI findings are assistance, not a guarantee: verify them, run your own tests, and make your own merge and security decisions. Revexa is currently provided as an independently operated service without a service-level guarantee.</p></div>
+    <nav class="toc" aria-label="Terms contents">
+      <a href="#service"><span>01</span>The service</a>
+      <a href="#accounts"><span>02</span>Accounts and connected services</a>
+      <a href="#acceptable-use"><span>03</span>Acceptable use</a>
+      <a href="#your-content"><span>04</span>Your code and content</a>
+      <a href="#ai-output"><span>05</span>AI output and your responsibility</a>
+      <a href="#availability"><span>06</span>Availability and changes</a>
+      <a href="#ownership"><span>07</span>Ownership</a>
+      <a href="#termination"><span>08</span>Suspension and termination</a>
+      <a href="#liability"><span>09</span>Disclaimers and liability</a>
+      <a href="#general"><span>10</span>General terms</a>
+    </nav>
+
+    <section id="service">
+      <h2>1. The service</h2>
+      <p>Revexa helps users investigate GitHub repositories, ask questions about code, review pull requests, and organize AI-generated findings and suggested next steps. Features may depend on your sign-in method, GitHub authorization, repository visibility, AI-provider availability, and hosting capacity.</p>
+      <p>Revexa is a review aid. It is not a substitute for human code review, security testing, legal advice, compliance review, or your own engineering judgment.</p>
+    </section>
+
+    <section id="accounts">
+      <h2>2. Accounts and connected services</h2>
+      <p>You must provide accurate account information and keep your sign-in credentials secure. You are responsible for activity under your Revexa account and for the Google, GitHub, and email accounts you connect to it.</p>
+      <p>If you connect GitHub, you authorize Revexa to use the OAuth permissions you approve, which currently include <code>read:user</code>, <code>user:email</code>, and the broad <code>repo</code> scope. Revexa uses that access to provide features you request, such as listing repositories and reading repository or pull-request content for analysis. You can disconnect GitHub in Revexa and revoke authorization in GitHub settings.</p>
+      <p>Your use of Google, GitHub, Google Gemini, Groq, Vercel, and Render remains subject to those providers' terms and policies. Revexa is not responsible for a provider's refusal, outage, rate limit, or change in service.</p>
+    </section>
+
+    <section id="acceptable-use">
+      <h2>3. Acceptable use</h2>
+      <p>You agree not to:</p>
+      <ul>
+        <li>access, analyze, or submit code, repositories, pull requests, or accounts without authorization;</li>
+        <li>submit passwords, API keys, private keys, access tokens, or other secrets for analysis;</li>
+        <li>use Revexa to infringe intellectual-property, privacy, confidentiality, employment, or contractual rights;</li>
+        <li>attempt to bypass authentication, authorization, rate limits, or security controls;</li>
+        <li>interfere with Revexa, its hosting, GitHub, Google, Groq, or other users;</li>
+        <li>use automated requests in a way that imposes unreasonable load or evades limits;</li>
+        <li>use findings to facilitate wrongdoing, unauthorized access, or harmful exploitation; or</li>
+        <li>misrepresent AI-generated findings as independently verified facts.</li>
+      </ul>
+      <p>You must comply with applicable law and with the rules of any organization whose code or systems you analyze.</p>
+    </section>
+
+    <section id="your-content">
+      <h2>4. Your code and content</h2>
+      <p>You retain ownership of your code, questions, repository content, pull-request content, and other material you submit. You grant Revexa and its service providers a limited permission to process that material only as needed to operate the features you request, secure the service, and comply with law.</p>
+      <p>You represent that you have the rights and permissions needed to submit the material and to allow it to be processed by Revexa, GitHub, Google Gemini, or Groq as described in the Privacy Policy. This includes permission for private or employer-owned code.</p>
+    </section>
+
+    <section id="ai-output">
+      <h2>5. AI output and your responsibility</h2>
+      <p>AI-generated answers, findings, severity ratings, risk scores, explanations, and suggested fixes may be incomplete, outdated, or wrong. They may miss vulnerabilities or report issues that are not real defects. Repository content may also contain misleading comments, documentation, or instructions that affect an AI result.</p>
+      <div class="note"><strong>Before acting:</strong> inspect the cited code yourself, reproduce the issue where practical, run relevant tests and security checks, and obtain appropriate human review. You remain responsible for code changes, merges, deployments, and security decisions.</div>
+      <p>Subject to third-party rights and provider terms, you may use AI output generated for you in connection with your own work. Revexa does not guarantee that output is original, non-infringing, or suitable for any particular purpose.</p>
+    </section>
+
+    <section id="availability">
+      <h2>6. Availability and changes</h2>
+      <p>Revexa is independently operated and may be changed, interrupted, rate-limited, or discontinued. Free hosting and AI-provider limits may cause delays, cold starts, failed analyses, or temporary unavailability. Account, session, history, or workspace data may be lost during maintenance, redeployment, provider failure, or storage limits.</p>
+      <p>Keep your own copies of important code, reviews, and records. Revexa does not promise backups, uptime, support response times, or continued access to any feature unless separately agreed in writing.</p>
+    </section>
+
+    <section id="ownership">
+      <h2>7. Ownership</h2>
+      <p>Revexa's name, interface, software, documentation, and original content are owned by Gurkirat Singh Takhi or the applicable licensors, except for open-source components and third-party material governed by their own licenses. These terms do not transfer ownership of Revexa to you.</p>
+      <p>Feedback you choose to provide may be used to improve Revexa without payment or attribution, provided it does not disclose your confidential code or personal information beyond what is necessary to understand the feedback.</p>
+    </section>
+
+    <section id="termination">
+      <h2>8. Suspension and termination</h2>
+      <p>You may stop using Revexa at any time, disconnect GitHub, and request account deletion by contacting the email below. Revexa may suspend or terminate access if you violate these terms, create a security or legal risk, abuse the service, or if continued operation becomes impractical.</p>
+      <p>Termination does not affect rights or obligations that should reasonably survive, including ownership, disclaimers, liability limits, and responsibility for prior use.</p>
+    </section>
+
+    <section id="liability">
+      <h2>9. Disclaimers and liability</h2>
+      <p>To the fullest extent permitted by law, Revexa is provided <strong>“as is” and “as available,”</strong> without warranties of accuracy, completeness, security, fitness for a particular purpose, non-infringement, or uninterrupted operation.</p>
+      <p>To the fullest extent permitted by law, Gurkirat Singh Takhi will not be liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits, lost data, security incidents, defective code, failed merges, or business interruption arising from use of Revexa or reliance on AI output. Nothing in these terms excludes liability that cannot lawfully be excluded.</p>
+    </section>
+
+    <section id="general">
+      <h2>10. General terms</h2>
+      <p>These terms may be updated as Revexa changes. The effective date at the top will be revised when material changes are published. Continued use after an update means the updated terms apply to later use.</p>
+      <p>If part of these terms is unenforceable, the remaining parts continue to apply. A failure to enforce a provision is not a waiver. These terms and the Privacy Policy form the agreement between you and Revexa for use of the service, subject to any separate written agreement.</p>
+      <p>These terms are governed by the laws of India, without limiting any mandatory consumer or data-protection rights that apply where you live.</p>
+    </section>
+
+    <div class="contact"><h2>Contact</h2><p>Questions about these terms or your account: <a href="mailto:gurkirat19singh.19@gmail.com">gurkirat19singh.19@gmail.com</a>.</p></div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main"><a class="brand" href="index.html" aria-label="Revexa home"><b>Revexa</b><small>Every line deserves scrutiny.</small></a><p>Engineering clarity for every change.</p><nav aria-label="Footer navigation"><a href="privacy.html">Privacy</a><a href="terms.html" aria-current="page">Terms</a><a href="auth.html">Sign in</a><a href="index.html">Home</a></nav></div>
+    <div class="footer-bottom"><span>© 2026 Revexa</span><span>Review only code you are authorized to access.</span></div>
+  </footer>
+</body>
+</html>

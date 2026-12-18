@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How Revexa handles account, GitHub, repository, and AI-provider data.">
+  <title>Privacy Policy — Revexa</title>
+  <link rel="stylesheet" href="legal.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="index.html" aria-label="Revexa home"><b>Revexa</b><small>Every line deserves scrutiny.</small></a>
+    <nav aria-label="Legal navigation"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="index.html">Home</a></nav>
+    <a class="sign-in" href="auth.html">Sign in</a>
+  </header>
+  <main class="legal">
+    <div class="eyebrow"><span></span> PRIVACY POLICY</div>
+    <h1>Your code stays<br>under your control.</h1>
+    <p class="updated">Effective and last updated: 19 December 2026</p>
+    <p class="lead">Revexa is an AI-assisted code-review and repository-investigation tool operated by Gurkirat Singh Takhi. This policy explains what information Revexa processes, why it is needed, which service providers may receive it, and the choices available to you.</p>
+    <div class="summary"><b>The short version</b><p>Revexa uses your account details to sign you in, uses GitHub access only when you connect GitHub, and sends the repository or pull-request context needed for a requested analysis to the selected AI provider (Google Gemini or Groq). Revexa does not sell personal information and does not use advertising trackers.</p></div>
+    <nav class="toc" aria-label="Privacy policy contents">
+      <a href="#information"><span>01</span>Information we process</a>
+      <a href="#use"><span>02</span>How we use information</a>
+      <a href="#providers"><span>03</span>Service providers and AI processing</a>
+      <a href="#storage"><span>04</span>Cookies, browser storage, and retention</a>
+      <a href="#security"><span>05</span>Security</a>
+      <a href="#choices"><span>06</span>Your choices and rights</a>
+      <a href="#children"><span>07</span>Children</a>
+      <a href="#changes"><span>08</span>Changes to this policy</a>
+    </nav>
+    <section id="information">
+      <h2>1. Information we process</h2>
+      <h3>Account information</h3>
+      <p>Depending on how you sign in, Revexa may process and store:</p>
+      <ul>
+        <li><strong>Email sign-in:</strong> your name, email address, and a salted password hash. Revexa does not store your plain-text password.</li>
+        <li><strong>Google sign-in:</strong> your Google account identifier, verified email address, name, and profile-picture URL, using the <code>openid</code>, <code>email</code>, and <code>profile</code> scopes. Revexa does not receive your Google password.</li>
+        <li><strong>GitHub sign-in or connection:</strong> your GitHub user ID, username, name, email address, avatar URL, and an encrypted GitHub access token. Revexa does not receive your GitHub password.</li>
+      </ul>
+      <h3>GitHub and code information</h3>
+      <p>When you connect GitHub, the current OAuth request asks for <code>read:user</code>, <code>user:email</code>, and <code>repo</code> scopes. The <code>repo</code> scope is broad and can permit access to private repositories available to your GitHub account. Revexa uses this access to list repositories you choose from, verify access, and read repository or pull-request information needed for a feature you request. Connect GitHub only if you are comfortable with the permissions shown by GitHub during authorization.</p>
+      <p>Depending on the feature, processed code information may include repository names and URLs, file paths, file contents, pull-request titles and descriptions, changed-file names, diffs, questions you enter, and generated findings or answers. Public repositories may be analyzed without connecting GitHub; private repositories require an authorized GitHub connection.</p>
+      <h3>Technical information</h3>
+      <p>Revexa and its hosting providers may process ordinary technical records needed to operate and secure the service, such as request times, IP addresses, browser or device information, error information, and security events. Revexa does not intentionally collect precise location, payment-card details, or advertising profiles.</p>
+    </section>
+    <section id="use">
+      <h2>2. How we use information</h2>
+      <p>Revexa uses information only as reasonably needed to:</p>
+      <ul>
+        <li>create and secure your account and keep you signed in;</li>
+        <li>connect or disconnect Google and GitHub identities;</li>
+        <li>list repositories available to your connected GitHub account;</li>
+        <li>analyze a repository or review a pull request at your request;</li>
+        <li>show findings, evidence, risk information, and suggested next steps;</li>
+        <li>prevent abuse, investigate errors, and maintain the service; and</li>
+        <li>respond to privacy, support, or account-deletion requests.</li>
+      </ul>
+      <p>Revexa does not sell personal information. It does not use your private code for advertising.</p>
+    </section>
+    <section id="providers">
+      <h2>3. Service providers and AI processing</h2>
+      <p>Revexa relies on third-party services for sign-in, hosting, source-code access, and AI analysis. Their handling of information is also governed by their own terms and privacy policies.</p>
+      <ul>
+        <li><strong>GitHub:</strong> OAuth authorization, profile information, repository metadata, file contents, and pull-request data.</li>
+        <li><strong>Google:</strong> Google sign-in and, when Gemini is selected or used as a fallback, AI processing of analysis context.</li>
+        <li><strong>Groq:</strong> AI processing when Groq is selected or used as a fallback.</li>
+        <li><strong>Vercel:</strong> hosting and delivery of the Revexa frontend.</li>
+        <li><strong>Render:</strong> hosting of the Revexa backend and account/session database.</li>
+      </ul>
+      <div class="note"><strong>Important AI disclosure:</strong> To answer a repository question or review a pull request, Revexa sends relevant context—such as your question, selected file contents, repository structure, pull-request description, and diffs—to Google Gemini or Groq. If a provider is unavailable and fallback is enabled, the same request may be sent to the other provider. Do not submit secrets, credentials, personal data, or code that you are not authorized to share with these providers.</div>
+      <p>Revexa does not control how Google, Groq, GitHub, Vercel, or Render retain or process information under their own policies and account settings.</p>
+    </section>
+    <section id="storage">
+      <h2>4. Cookies, browser storage, and retention</h2>
+      <h3>Cookies</h3>
+      <p>Revexa uses essential cookies only: a secure, HttpOnly session cookie that normally expires after seven days, and short-lived OAuth state, nonce, and PKCE verifier cookies, normally lasting up to ten minutes, used to protect Google and GitHub sign-in. Revexa does not use advertising cookies. Blocking essential cookies may prevent sign-in.</p>
+      <h3>Browser storage</h3>
+      <p>Some workspace history and preferences—such as recent sessions, activity, analytics counts, reviewed-finding markers, and your default AI provider—are stored in your browser's local storage. They are displayed on that browser and are not intended to be shared across devices. You can remove them by clearing site data for Revexa.</p>
+      <h3>Retention</h3>
+      <p>Account records, encrypted GitHub tokens, and active sessions are retained while needed to provide your account, unless you disconnect GitHub, sign out, or request deletion. Expired sessions may be removed during normal operation. Repository and pull-request content is processed to produce a requested result; Revexa's current design does not intentionally create a permanent server-side copy of analyzed code or AI answers. Limited technical or provider records may remain for security, debugging, legal, or operational reasons.</p>
+      <p>The production backend currently uses a database hosted with the backend service. Hosting changes, redeployments, or free-tier storage limits may affect how long account and session records remain available.</p>
+    </section>
+    <section id="security">
+      <h2>5. Security</h2>
+      <p>Revexa uses safeguards appropriate to a small, independently operated service, including HTTPS in production, HttpOnly session cookies, hashed session identifiers, salted password hashing, OAuth state and PKCE checks, verified-email checks for Google sign-in, and encryption of stored GitHub tokens. No online service can guarantee absolute security.</p>
+      <p>You are responsible for protecting your Google, GitHub, and email accounts, reviewing OAuth permissions, and disconnecting GitHub or revoking Revexa's access in GitHub if you no longer want Revexa to access your repositories.</p>
+    </section>
+    <section id="choices">
+      <h2>6. Your choices and rights</h2>
+      <p>You may use public-repository features without connecting GitHub where available; disconnect GitHub and revoke its authorization in GitHub settings; sign out; clear Revexa cookies and local storage; and contact us to request access to, correction of, or deletion of account information, subject to identity verification and legal or security retention needs.</p>
+      <p>Deleting your Revexa account does not automatically delete information held by Google, GitHub, Groq, Vercel, or Render. You may need to use those providers' own controls for information they hold.</p>
+    </section>
+    <section id="children">
+      <h2>7. Children</h2>
+      <p>Revexa is intended for users old enough to agree to these terms and use connected services lawfully. It is not directed to children under 13, or under a higher minimum age where local law requires one.</p>
+    </section>
+    <section id="changes">
+      <h2>8. Changes to this policy</h2>
+      <p>This policy may be updated as Revexa changes. The effective date at the top will be revised when material changes are published. Continued use after an update means the updated policy applies to later use.</p>
+    </section>
+    <div class="contact"><h2>Contact</h2><p>For privacy questions, account deletion, or data requests, contact Gurkirat Singh Takhi at <a href="mailto:gurkirat19singh.19@gmail.com">gurkirat19singh.19@gmail.com</a>.</p></div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-main"><a class="brand" href="index.html" aria-label="Revexa home"><b>Revexa</b><small>Every line deserves scrutiny.</small></a><p>Engineering clarity for every change.</p><nav aria-label="Footer navigation"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="auth.html">Sign in</a><a href="index.html">Home</a></nav></div>
+    <div class="footer-bottom"><span>© 2026 Revexa</span><span>Review only code you are authorized to access.</span></div>
+  </footer>
+</body>
+</html>

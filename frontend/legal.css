@@ -1,0 +1,33 @@
+/* Revexa legal pages — same flat product system as landing/workspace. */
+:root{--bg:#0b0c0e;--panel:#101114;--panel-2:#16171b;--inset:#0d0e10;--border:#212329;--border-strong:#2e3138;--text:#e7e8ea;--muted:#9ba0a8;--faint:#6b7078;--accent:#3fb950;--accent-ink:#081c0e;--amber:#d29922;--blue:#58a6ff;--radius:8px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);font:400 15px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.site-nav{height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,5vw,64px);border-bottom:1px solid var(--border);background:rgba(11,12,14,.94);position:sticky;top:0;z-index:10}
+.brand{color:var(--text)}.brand b{font-size:15px;font-weight:650;display:block;line-height:1.2}.brand small{font-size:11.5px;color:var(--faint);display:block}
+.site-nav nav{display:flex;gap:26px;font-size:13.5px;font-weight:500}.site-nav nav a{color:var(--muted)}.site-nav nav a:hover,.site-nav nav a[aria-current="page"]{color:var(--text);text-decoration:none}
+.sign-in{font-size:13.5px;color:var(--muted);font-weight:500}.sign-in:hover{color:var(--text);text-decoration:none}
+.legal{max-width:920px;margin:0 auto;padding:64px clamp(20px,5vw,48px) 80px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:9px}.eyebrow span{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.legal h1{font-size:clamp(36px,5vw,52px);font-weight:650;letter-spacing:-.03em;line-height:1.08;margin-top:18px}
+.updated{margin-top:14px;color:var(--faint);font:500 12.5px var(--mono)}
+.lead{max-width:68ch;margin-top:22px;color:var(--muted);font-size:16px}
+.summary{margin-top:34px;padding:20px 22px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);background:var(--panel)}
+.summary b{display:block;font-size:14px;margin-bottom:6px}.summary p{color:var(--muted);font-size:14px}
+.toc{margin-top:34px;border-top:1px solid var(--border)}
+.toc a{display:flex;gap:18px;padding:12px 4px;border-bottom:1px solid var(--border);color:var(--muted);font-size:14px}.toc a:hover{color:var(--text);text-decoration:none}.toc span{font:600 12px var(--mono);color:var(--accent)}
+section{padding-top:42px}
+h2{font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+h3{font-size:16px;font-weight:600;margin-top:24px}
+p,li{color:var(--muted)}section p{margin-top:12px}section ul{margin:12px 0 0 20px}li{margin-top:7px;padding-left:2px}
+strong{color:var(--text);font-weight:600}code{font:500 .92em var(--mono);color:var(--text);background:var(--panel-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+.note{margin-top:18px;padding:16px 18px;border:1px solid rgba(210,153,34,.4);border-radius:var(--radius);background:rgba(210,153,34,.06);color:var(--muted);font-size:14px}
+.contact{margin-top:48px;padding:24px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.contact h2{font-size:20px}.contact p{margin-top:8px}
+.site-footer{border-top:1px solid var(--border);padding:32px clamp(20px,5vw,64px) 26px}
+.footer-main{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}.footer-main p{color:var(--faint);font-size:13px}
+.footer-main nav{display:flex;gap:24px;font-size:13.5px;font-weight:500}.footer-main nav a{color:var(--muted)}.footer-main nav a:hover{color:var(--text);text-decoration:none}
+.footer-bottom{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:12.5px}
+@media(max-width:700px){.site-nav nav{display:none}.legal{padding:44px 20px 60px}.site-footer{padding:30px 20px 22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
