@@ -6,17 +6,19 @@
 
 Revexa is an AI-powered developer tool that combines GitHub Pull Request reviews with repository question-answering. Connect your GitHub repositories, analyze code changes, and explore your codebase with AI-assisted insights — all through one workspace.
 
-🔗 **Live Demo:** Deployment pending — this updated version is not deployed yet. Add your OAuth/API credentials (see setup below) and run it locally to try it.
+🔗 **Live Demo:** [https://new-revexa.vercel.app](https://new-revexa.vercel.app)
 
-**Project Status:** 🟡 Actively Under Development
+📄 **Privacy Policy:** [https://new-revexa.vercel.app/privacy.html](https://new-revexa.vercel.app/privacy.html) • **Terms of Service:** [https://new-revexa.vercel.app/terms.html](https://new-revexa.vercel.app/terms.html)
 
-Revexa's core workflows are developed and functional. Development is ongoing, with continuous improvements to the codebase, AI integration, review quality, and overall user experience.
+**Project Status:** 🟢 Live / Deployed — actively improving
+
+Revexa is deployed and live. The frontend is hosted on Vercel and the FastAPI backend runs on Render, reached through a Vercel proxy (see [Deployment](#-deployment)). Email/password, GitHub OAuth, and Google OAuth sign-in are working in production. Development is ongoing, with continuous improvements to the codebase, AI integration, review quality, and overall user experience.
 
 ---
 
 ### 📌 Quick Navigation
 
-[Overview](#-overview) • [Features](#-features) • [Tech Stack](#-tech-stack) • [Architecture](#-architecture) • [Getting Started](#-getting-started) • [Usage](#-usage) • [Project Structure](#-project-structure) • [Roadmap](#-roadmap)
+[Overview](#-overview) • [Features](#-features) • [Tech Stack](#-tech-stack) • [Architecture](#-architecture) • [Deployment](#-deployment) • [Getting Started](#-getting-started) • [Usage](#-usage) • [Project Structure](#-project-structure) • [Roadmap](#-roadmap)
 
 ---
 
@@ -78,12 +80,16 @@ The application uses **FastAPI** for backend services and a lightweight **HTML, 
 | Data Validation           | Backend validation and JSON-based API communication |
 | Testing                   | Pytest                                              |
 | Version Control           | Git and GitHub                                      |
+| Frontend Hosting          | Vercel (`new-revexa.vercel.app`)                    |
+| Backend Hosting           | Render (FastAPI/Uvicorn, via Vercel `/api/*` proxy) |
 
 ---
 
 ## 🏗️ Architecture
 
 Revexa follows a frontend-backend architecture in which the frontend communicates with a FastAPI backend. The backend manages authentication, repository operations, Pull Request analysis, AI requests, and application data.
+
+In production the browser only talks to the Vercel domain: `frontend/vercel.json` rewrites `/api/:path*` to the Render backend (`https://new-revexa.onrender.com/api/:path*`) and the frontend uses a same-origin API base. This keeps session/OAuth cookies on `new-revexa.vercel.app` and avoids direct navigation to the Render hostname.
 
 ### High-Level System Architecture
 
@@ -228,6 +234,34 @@ The focus includes:
 **The goal is simple: better context, better code, and more capable AI can contribute to better review results.**
 
 AI output is not guaranteed to be correct. Developers should validate findings before making code changes.
+
+---
+
+## 🌐 Deployment
+
+Revexa is live in production:
+
+| Component | Platform | URL |
+| --------- | -------- | --- |
+| Frontend | Vercel | [https://new-revexa.vercel.app](https://new-revexa.vercel.app) |
+| Backend API | Render (FastAPI/Uvicorn) | `https://new-revexa.onrender.com` — accessed through the Vercel proxy, not visited directly |
+| Privacy Policy | Vercel | [https://new-revexa.vercel.app/privacy.html](https://new-revexa.vercel.app/privacy.html) |
+| Terms of Service | Vercel | [https://new-revexa.vercel.app/terms.html](https://new-revexa.vercel.app/terms.html) |
+
+### How production traffic flows
+
+```text
+Browser ──> https://new-revexa.vercel.app          (Vercel: static frontend)
+              └─ /api/* ──rewrite──> https://new-revexa.onrender.com/api/*   (Render: FastAPI backend)
+```
+
+- **Same-origin API:** `frontend/vercel.json` rewrites `/api/:path*` to the Render backend and `frontend/api-config.js` uses an empty (same-origin) production base URL, so the browser never navigates to the Render hostname.
+- **OAuth callbacks** are registered on the Vercel domain and proxied to the backend:
+  - GitHub: `https://new-revexa.vercel.app/api/auth/github/callback`
+  - Google: `https://new-revexa.vercel.app/api/auth/google/callback`
+- **Sign-in status:** Email/password, GitHub OAuth, and Google OAuth are working live. The Google OAuth app is published (In production, External) with the privacy policy and terms linked above.
+- **Cold starts:** The backend runs on Render's free tier, which spins down after inactivity — the first request after idle can take ~50 seconds while it wakes.
+- **Full runbook:** See [DEPLOYMENT.md](DEPLOYMENT.md) for environment variables, OAuth console setup, the Render Blueprint (`render.yaml`), and the production verification checklist. Secret values are entered only in the Render dashboard, never committed to git.
 
 ---
 
@@ -631,7 +665,9 @@ No license information is currently specified here. Refer to the repository's `L
 
 - GitHub: [@Gurkirat19](https://github.com/Gurkirat19)
 - Project: [new_revexa](https://github.com/Gurkirat19/new_revexa)
-- Live Demo: Deployment pending (credentials setup required — see Getting Started)
+- Live Demo: [https://new-revexa.vercel.app](https://new-revexa.vercel.app)
+- Privacy Policy: [https://new-revexa.vercel.app/privacy.html](https://new-revexa.vercel.app/privacy.html)
+- Terms of Service: [https://new-revexa.vercel.app/terms.html](https://new-revexa.vercel.app/terms.html)
 
 ---
 
